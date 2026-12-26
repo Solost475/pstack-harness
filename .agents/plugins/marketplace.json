@@ -1,0 +1,10 @@
+{
+  "name": "pstack-harness",
+  "interface": {"displayName": "pstack · Codex"},
+  "plugins": [{
+    "name": "pstack",
+    "source": {"source": "local", "path": "./plugins/codex"},
+    "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+    "category": "Developer Tools"
+  }]
+}

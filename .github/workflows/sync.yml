@@ -1,0 +1,77 @@
+name: Sync pstack
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "adapters/**"
+      - "build.py"
+      - "test_build.py"
+      - ".github/workflows/sync.yml"
+      - ".agents/plugins/marketplace.json"
+      - ".claude-plugin/marketplace.json"
+
+concurrency:
+  group: pstack-production
+  cancel-in-progress: false
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+      - name: Read cursor/plugins as Git objects
+        run: |
+          set -euo pipefail
+          git clone --bare --single-branch --branch main --depth 1 --no-tags https://github.com/cursor/plugins.git "$RUNNER_TEMP/upstream.git"
+          /usr/bin/python3 -c 'import yaml' || (sudo apt-get update -qq && sudo apt-get install -y python3-yaml)
+      - name: Check adapters and build all five distributions
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 test_build.py "$RUNNER_TEMP/upstream.git"
+          /usr/bin/python3 build.py "$RUNNER_TEMP/upstream.git" "$RUNNER_TEMP/bundle"
+          cd "$RUNNER_TEMP/bundle/.release"
+          sha256sum --check SHA256SUMS
+      - name: Verify both upstream trees and publish only changed files
+        run: |
+          set -euo pipefail
+          git rm -rq --ignore-unmatch -- upstream/pstack plugins/{codex,claude-code,antigravity,deepseek}
+          cp -a "$RUNNER_TEMP/bundle/." .
+          git add -f -- upstream/pstack plugins/{codex,claude-code,antigravity,deepseek} sync.json
+          test "$(git write-tree --prefix=upstream/pstack/)" = "$(jq -r .upstream_tree sync.json)"
+          test "$(git write-tree --prefix=plugins/claude-code/)" = "$(jq -r .claude_tree sync.json)"
+          if git diff --cached --quiet; then
+            echo 'No content changes.' | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -qm "Sync $(jq -r .tag sync.json)"
+            git push origin HEAD:main
+            echo 'Published checked mirror and host packages.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Release verified archives, resume an interrupted draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="$(jq -r .tag sync.json)"
+          rev="$(jq -r .source_commit sync.json)"
+          echo "$tag · [source](https://github.com/cursor/plugins/tree/$rev/pstack)" >> "$GITHUB_STEP_SUMMARY"
+          if gh release view "$tag" --json isDraft > "$RUNNER_TEMP/status.json"; then
+            if jq -e '.isDraft == false' "$RUNNER_TEMP/status.json"; then
+              echo 'Release already published.' | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          else
+            gh release create "$tag" --draft --target "$(git rev-parse HEAD)" --title "$tag" --notes "Original by Lauren Tan · MIT · [Source](https://github.com/cursor/plugins/tree/$rev/pstack). Official Claude Code tree and independent Codex, Antigravity and DeepSeek Harness adapters. Check SHA256SUMS before installing."
+          fi
+          gh release upload "$tag" .release/* --clobber
+          gh release view "$tag" --json assets | jq -e '.assets|length==7 and all(.[]; .size>0)'
+          gh release edit "$tag" --draft=false --latest

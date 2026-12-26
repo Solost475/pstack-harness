@@ -1,0 +1,5 @@
+{
+  "name": "pstack-harness",
+  "owner": {"name": "Solost475"},
+  "plugins": [{"name":"pstack","source":"./plugins/claude-code","description":"Official pstack harness from cursor/plugins."}]
+}
