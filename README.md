@@ -1,64 +1,104 @@
-# pstack · 四端同步
+# pstack-harness
 
-[![GitHub Actions](https://github.com/Solost475/pstack-harness/actions/workflows/sync.yml/badge.svg)](https://github.com/Solost475/pstack-harness/actions/workflows/sync.yml)　[最新版下载](https://github.com/Solost475/pstack-harness/releases/latest)　[上游版本和完整清单](sync.json)　[原版](upstream/pstack)
+[![Sync pstack](https://github.com/Solost475/pstack-harness/actions/workflows/sync.yml/badge.svg)](https://github.com/Solost475/pstack-harness/actions/workflows/sync.yml)
+[![Upstream license](https://img.shields.io/badge/upstream-MIT-blue)](upstream/pstack/LICENSE)
 
-本仓库每天北京时间 **10:17** 在 GitHub 托管的 Ubuntu 运行器检查 [Lauren Tan 的 pstack](https://github.com/cursor/plugins/tree/main/pstack)。调度可能延迟。电脑关机也可构建和发布。同步到此仓库和 Releases 为止，工作流无法写入个人电脑。已经安装的旧版会保留，客户端需在下次安装或主动更新时取用新版。
+把 [土豆姐（Lauren Tan）的 pstack](https://github.com/cursor/plugins/tree/main/pstack) 带到 **Claude Code、Codex、Antigravity 和 DeepSeek Harness**。
 
-## 选择安装包
+**1:1 保留原版，只做平台适配。** [60 个 Skills](upstream/pstack/skills) 和 [22 份工作手册](upstream/pstack/skills/poteto-mode/playbooks) 的原文与上游逐字节一致。工具调用、模型选择和子代理调度由各平台的适配层处理。
 
-| 用途 | Release 文件 | 使用方式 |
-| --- | --- | --- |
-| 原版备份 | `pstack-original.zip` | 保留完整 `pstack/`，含 Cursor 插件文件与 MIT 许可 |
-| Claude Code | `pstack-claude-code.zip` | 作者提供的 [Claude Code 插件](plugins/claude-code)，用 `/pstack:poteto-mode` |
-| Codex | `pstack-codex.zip` | [Codex 插件](plugins/codex)，用 `$pstack:poteto-mode` |
-| Antigravity | `pstack-antigravity.zip` | [插件目录](plugins/antigravity)，插件命令 `/pstack:poteto-mode`，个人技能 `/poteto-mode` |
-| DeepSeek Harness | `pstack-deepseek.zip` | [DSH 文件技能](plugins/deepseek)，用 `/poteto-mode`，不需要自建模型服务 |
+**持续对齐上游，校验通过即发布。** GitHub Actions 每天北京时间 10:17 检查 [pstack 的最新提交](https://github.com/cursor/plugins/commits/main/pstack/)。发现更新后，自动构建、校验并发布四个平台的安装包。
 
-已有个人版时，原来的 `$poteto-mode` 或 `/poteto-mode` 仍可用。不要向同一技能目录覆盖解压，或同时启用多个相同名称的版本。先在单独的配置环境测试。私有仓库需要 GitHub 访问权限。ZIP 内的 README 来自上游，平台安装以本页为准。
+[下载最新版](https://github.com/Solost475/pstack-harness/releases/latest) · [实时查看同步状态](https://github.com/Solost475/pstack-harness/actions/workflows/sync.yml) · [查看全部 Skills](upstream/pstack/skills) · [核对上游版本](sync.json)
 
-### 从 GitHub 安装插件
+## 安装
 
-Codex CLI 已有 GitHub 私有仓库读取权限时，可用以下两条命令。若 Git 凭据受限，可先用 GitHub CLI 克隆本仓库，将第一条命令的仓库名替换成本地仓库绝对路径。
+选择一个平台安装，然后新开会话。已有同名技能时，请先确认要保留哪个版本，避免重复加载。
 
-```sh
-codex plugin marketplace add Solost475/pstack-harness
-codex plugin add pstack@pstack-harness
-```
+| 平台 | 调用入口 |
+| --- | --- |
+| [Claude Code](#claude-code) | `/pstack:poteto-mode` |
+| [Codex](#codex) | `$pstack:poteto-mode` |
+| [Antigravity](#antigravity) | `/poteto-mode` |
+| [DeepSeek Harness](#deepseek-harness) | `/poteto-mode` |
 
-Claude Code 中执行以下两条指令。仓库内的 [Claude Code 适配说明](plugins/claude-code/docs/harness/claude-code.md) 由上游维护。
+### Claude Code
+
+在 Claude Code 对话框中依次运行两条命令，安装作者维护的[官方适配版](plugins/claude-code)。
 
 ```text
 /plugin marketplace add Solost475/pstack-harness
 /plugin install pstack@pstack-harness
 ```
 
-### 手动取用发行包
+### Codex
 
-在新的空目录里执行下列命令只下载本次发行，不安装计划任务。也可以直接在 Releases 选择对应 ZIP 和 SHA256SUMS。
+在终端用 Codex CLI 添加插件市场并安装 pstack。
 
 ```sh
-gh release download --repo Solost475/pstack-harness
+codex plugin marketplace add Solost475/pstack-harness
+codex plugin add pstack@pstack-harness
 ```
 
-校验 ZIP 后单独解压。支持本地插件的 Antigravity 版本可加载包含 `plugin.json` 的 `pstack/` 目录；个人安装可以把 `pstack/skills/` 下的技能目录复制或链接到 `~/.gemini/config/skills/`。DeepSeek Harness 可将解压的 `pstack/skills/` 配为自定义技能目录，或将其下的各技能目录添加到 `$DSH_HOME/skills/`（默认 `~/.dsh/skills/`）。保留包根下的 agents、docs 和 LICENSE，完整安装才能访问所有角色说明。DSH 文件技能不自动注册 Cordis 工具，也不适用于普通网页聊天。
+### Antigravity
 
-建议在新会话用对应入口加上“只读调查项目测试如何运行，指出依据，不修改文件”。确认入口加载本平台规则、选择调查手册并遵守只读范围。
+用 Git 和支持 `gh skill install` 的 [GitHub CLI](https://cli.github.com/) 安装到个人技能目录。这条命令安装全部技能和工作手册，跳过 Cursor 专用的代理配置。已克隆仓库时跳过第一行。
 
-## 设计依据
+```sh
+git clone --depth 1 https://github.com/Solost475/pstack-harness.git
+gh skill install ./pstack-harness/plugins/antigravity --from-local --all --dir "$HOME/.gemini/config/skills"
+```
 
-| 参考实现 | 本项目的取舍 |
+### DeepSeek Harness
+
+适用于本地 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）。使用支持 `gh skill install` 的 [GitHub CLI](https://cli.github.com/) 和 Git。已克隆仓库时跳过第一行。如果设置了 `DSH_HOME`，把目标目录换成该目录下的 `skills`。
+
+```sh
+git clone --depth 1 https://github.com/Solost475/pstack-harness.git
+gh skill install ./pstack-harness/plugins/deepseek --from-local --all --dir "$HOME/.dsh/skills"
+```
+
+## 从 poteto-mode 开始
+
+把任务和验收标准写在入口命令后面。`poteto-mode` 会选择[工作手册](upstream/pstack/skills/poteto-mode/playbooks)，按需读取其他技能。下面用 Codex 演示一次边界错误排查。
+
+```text
+$pstack:poteto-mode 订单满 80 元减 12 元，但恰好 80 元时没有优惠。
+先复现问题，再做最小修复。分别验证 79.99、80.00、80.01 元的订单。
+给出修复前后的实测结果，不要提交或推送。
+```
+
+也可以直接选用某个技能。下表以 Claude Code 为例。
+
+| 你想做什么 | 命令 |
 | --- | --- |
-| [Cursor 的 Claude Code 生成目录](https://github.com/cursor/plugins/tree/main/harness/pstack/claude-code) | 直接镜像完整目录和代理定义，使用 Git tree ID 比对，避免自己翻译一遍。 |
-| [Codex 社区版](https://github.com/pstack-ports/codex-pstack/blob/main/PORTING.md) · [pstack4codex](https://github.com/wangzhankun/pstack4codex) | 插件市场和技能目录分开。将原文的显式触发标志映射到 openai.yaml。上下文恢复靠核对检查点和现场，不安装全局钩子。 |
-| [Antigravity Next](https://github.com/pstack-ports/agy-pstack-next/blob/main/PORTING.md) | 校验技能、手册与附件覆盖率。区分原生 swarm、已有工作节点和单会话，避免在 boost 或 teamwork 里重复派发。 |
-| [DSH 移植版](https://github.com/pstack-ports/dsh-pstack) · [l246804 的适配表](https://github.com/l246804/dsh-pstack/blob/main/src/dsh.zh.md) | 区分宿主工具与可选插件工具。只有功能已注册且获准时才调用模型路由、子代理和任务列表。 |
-| [backnotprop/pstack](https://github.com/backnotprop/pstack) · [Superpowers](https://github.com/obra/superpowers) | 共用工程原文，分离平台入口与安装方式。社区项目仅作设计参考，没有将第三方脚本作为自动同步源。 |
+| 根据任务选技能 | [`/pstack:poteto-help`](upstream/pstack/skills/poteto-help/SKILL.md) |
+| 用同一组验收标准比较多个方案 | [`/pstack:arena`](upstream/pstack/skills/arena/SKILL.md) |
+| 用反例检验设计假设 | [`/pstack:interrogate`](upstream/pstack/skills/interrogate/SKILL.md) |
+| 拆分能独立验证的并行任务 | [`/pstack:swarm`](upstream/pstack/skills/swarm/SKILL.md) |
 
-Codex、Antigravity 和 DSH 的 `SKILL.md` 是独立入口，旁边的 `ORIGINAL.md` 保存原始字节。每端只有一份宿主约定，来自 [adapters](adapters)。原版归 Lauren Tan 所有，见 [MIT 许可](upstream/pstack/LICENSE)。本仓库是个人适配项目。
+并行执行和跨模型评审取决于平台提供的工具、模型和权限。
 
-## 运行与故障处理
+## 如何核对原版与更新
 
-- [工作流](.github/workflows/sync.yml) 使用 GitHub 自动提供的仓库令牌。只读取 cursor/plugins 主分支的 Git 对象，不运行上游或社区脚本。使用 GitHub Actions 的托管运行额度。
-- 每次运行校验原版和 Claude Code 的 Git 树、技能入口、资源、手册及 ZIP。删除关键文件的负向测试必须失败。上游仓库其他目录变更不会导致重复发版。相同内容复用同一标签。
-- 失败时先看 [Actions 日志](https://github.com/Solost475/pstack-harness/actions/workflows/sync.yml)。上游删除已知入口或手册时会停止发布，需核对变更后维护 sync.json 和相应映射。网络故障可在工作流页选择 Run workflow，已发布版本可在 [历史发行](https://github.com/Solost475/pstack-harness/releases) 下载。
-- 平台规则改在 adapters，构建逻辑改在 build.py。不要手工改 upstream 或 plugins 下的派生文件。主分支更新和 Release 是两个步骤，发布失败时以前一个完整 Release 为准。
+| 要核对的内容 | 仓库位置 |
+| --- | --- |
+| 原版目录与对应的上游提交 | [完整镜像](upstream/pstack) · [版本、提交与技能清单](sync.json) |
+| Claude Code | [上游提供的适配版](https://github.com/cursor/plugins/tree/main/harness/pstack/claude-code) · [本仓库镜像](plugins/claude-code) |
+| 其他三端的原文与入口 | 以 Codex 为例，对照 [原始 SKILL.md](upstream/pstack/skills/poteto-mode/SKILL.md)、[保留的 ORIGINAL.md](plugins/codex/skills/poteto-mode/ORIGINAL.md) 和 [平台入口](plugins/codex/skills/poteto-mode/SKILL.md) |
+| 最近一次同步是否通过 | [Actions 运行记录](https://github.com/Solost475/pstack-harness/actions/workflows/sync.yml) · [发行包及 SHA256SUMS](https://github.com/Solost475/pstack-harness/releases/latest) |
+
+[同步工作流](.github/workflows/sync.yml) 比对原版与 Claude Code 目录的 Git 树，逐个检查技能原文、手册和附件。内容未变就不重复发布。GitHub 的定时任务可能延迟。自动同步覆盖本仓库和发行包，本地安装的版本需要单独更新。
+
+<details>
+<summary>维护与参考实现</summary>
+
+平台规则放在 [adapters](adapters)，[build.py](build.py) 负责生成入口。请在适配层修改平台行为，保留上游原文。上游删除技能或手册时，构建会暂停发布，等待维护者核对变更。
+
+适配思路参考了 [codex-pstack](https://github.com/pstack-ports/codex-pstack)、[pstack4codex](https://github.com/wangzhankun/pstack4codex)、[agy-pstack-next](https://github.com/pstack-ports/agy-pstack-next)、[dsh-pstack](https://github.com/l246804/dsh-pstack) 和 [Superpowers](https://github.com/obra/superpowers)。自动同步只读取 [cursor/plugins](https://github.com/cursor/plugins)。
+
+</details>
+
+## 致谢与许可
+
+[pstack](https://github.com/cursor/plugins/tree/main/pstack) 由 [Lauren Tan（@poteto）](https://github.com/poteto) 创建，采用 [MIT 许可](upstream/pstack/LICENSE)。本仓库是独立维护的跨平台适配项目。
