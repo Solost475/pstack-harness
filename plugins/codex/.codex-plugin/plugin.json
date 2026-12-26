@@ -1,0 +1,7 @@
+{
+  "description": "pstack for codex · independent host mapping",
+  "license": "MIT",
+  "name": "pstack",
+  "skills": "./skills/",
+  "version": "0.15.51"
+}
