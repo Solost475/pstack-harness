@@ -48,6 +48,13 @@ class ProfileTests(unittest.TestCase):
             tdd.write_text("# My own skill", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "adapter"):
                 profile(skills, catalog)
+            tdd.parent.rename(root / "unused")
+            self.assertEqual(tomllib.loads(profile(skills, catalog)), {})
+            with self.assertRaises(FileNotFoundError):
+                profile(skills, catalog, ["tdd"])
+            (root / "skills/tdd/SKILL.md").unlink()
+            with self.assertRaisesRegex(ValueError, "original"):
+                profile(skills, catalog)
 
 
 if __name__ == "__main__":

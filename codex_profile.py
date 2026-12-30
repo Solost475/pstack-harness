@@ -34,15 +34,19 @@ def profile(skills, catalog, keep=()):
     lines = ["# BEGIN pstack-harness"]
     for name in sorted(names):
         path = skills / name / "SKILL.md"
+        source = originals / name / ("ORIGINAL.md" if packaged else "SKILL.md")
+        if not source.is_file():
+            raise ValueError(f"Missing original: {source}")
+        # Standalone installations may expose only a subset of the shared tree.
+        if not packaged and name not in keep and not path.parent.exists():
+            continue
         lines_in_entry = path.read_text("utf-8").splitlines()
         if packaged:
-            source = originals / name / "ORIGINAL.md"
             owned = f"# pstack · codex · {name}" in lines_in_entry
         else:
-            source = originals / name / "SKILL.md"
             owned = (f"# Codex · ${name}" in lines_in_entry
                      and f"本次原文 `{source.as_posix()}`" in lines_in_entry)
-        if not owned or not source.is_file():
+        if not owned:
             raise ValueError(f"Check adapter and original before disabling: {path}")
         if name not in keep:
             lines.extend(["[[skills.config]]", "path = " + json.dumps(path.as_posix(), ensure_ascii=False),

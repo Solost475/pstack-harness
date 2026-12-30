@@ -52,7 +52,9 @@ python codex_profile.py "/path/to/installed/pstack/skills"
 python codex_profile.py "/path/to/installed/pstack/skills" --keep tdd --keep arena
 ```
 
-脚本只向终端输出 TOML。它核对本仓库清单中的入口、原文和手册，遇到同名的其他技能或缺失文件会停止。请只选一份输出，核对路径后将标记块放到 Codex 的 `config.toml` 末尾，再新开会话。已有同路径的 `[[skills.config]]` 时先合并，避免重复。配置含本机路径，请勿公开。
+脚本只向终端输出 TOML。独立安装可以只开放部分入口，脚本会跳过未安装的快捷方式。原文和手册仍须完整，遇到同名的其他技能时会停止。
+
+请只选一份输出，核对路径后将标记块放到 Codex 的 `config.toml` 末尾，再新开会话。已有同路径的 `[[skills.config]]` 时先合并，避免重复。配置含本机路径，请勿公开。
 
 撤销时移除新增的标记块，恢复先前的同路径设置。安装版本或路径变化后请重新生成并替换旧块。这个选项无需额外 MCP 或全局 `AGENTS.md`，也不会改动其他平台。
 
