@@ -9,6 +9,8 @@ on:
       - "adapters/**"
       - "build.py"
       - "test_build.py"
+      - "codex_profile.py"
+      - "test_codex_profile.py"
       - ".github/workflows/sync.yml"
       - ".agents/plugins/marketplace.json"
       - ".claude-plugin/marketplace.json"
@@ -36,6 +38,7 @@ jobs:
         run: |
           set -euo pipefail
           /usr/bin/python3 test_build.py "$RUNNER_TEMP/upstream.git"
+          /usr/bin/python3 test_codex_profile.py
           /usr/bin/python3 build.py "$RUNNER_TEMP/upstream.git" "$RUNNER_TEMP/bundle"
           cd "$RUNNER_TEMP/bundle/.release"
           sha256sum --check SHA256SUMS
