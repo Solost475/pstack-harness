@@ -40,6 +40,24 @@ codex plugin marketplace add Solost475/pstack-harness
 codex plugin add pstack@pstack-harness
 ```
 
+#### 按需只保留土豆姐模式入口
+
+如果平时只用 `$pstack:poteto-mode`，可以关闭其他独立入口。技能原文和工作手册仍在本地，主入口可以按需读取。例如，用 `$pstack:poteto-mode 请按 tdd 的步骤修复这个问题`。关闭后不能再单独点名 `$pstack:tdd`。常用快捷方式可以用 `--keep tdd` 保留。
+
+在本仓库根目录运行下面的命令。把路径换成 **实际安装目录** 下包含 `poteto-mode` 的 `skills` 目录。插件安装位置可从 `codex plugin add` 输出的安装根目录找到。用独立适配器时，传入包含这些入口的目录。
+
+```sh
+python codex_profile.py "/path/to/installed/pstack/skills"
+# 也可额外保留两个快捷方式
+python codex_profile.py "/path/to/installed/pstack/skills" --keep tdd --keep arena
+```
+
+脚本只向终端输出 TOML。独立安装可以只开放部分入口，脚本会跳过未安装的快捷方式。原文和手册仍须完整，遇到同名的其他技能时会停止。
+
+请只选一份输出，核对路径后将标记块放到 Codex 的 `config.toml` 末尾，再新开会话。已有同路径的 `[[skills.config]]` 时先合并，避免重复。配置含本机路径，请勿公开。
+
+撤销时移除新增的标记块，恢复先前的同路径设置。安装版本或路径变化后请重新生成并替换旧块。这个选项无需额外 MCP 或全局 `AGENTS.md`，也不会改动其他平台。
+
 ### Antigravity
 
 用 Git 和支持 `gh skill install` 的 [GitHub CLI](https://cli.github.com/) 安装到个人技能目录。这条命令安装全部技能和工作手册，跳过 Cursor 专用的代理配置。已克隆仓库时跳过第一行。
